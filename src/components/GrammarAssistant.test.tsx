@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchUsage, NETWORK_ERROR_MESSAGE } from "@/lib/api-client";
 import { API_ERRORS } from "@/lib/api-errors";
 import type { StreamEvent } from "@/lib/correction-stream";
-import { SAMPLE_ALREADY_CORRECT, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
+import { SAMPLE_ALREADY_CORRECT, SAMPLE_TRANSLATED, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
 import { usageHeaders } from "@/lib/usage";
 import GrammarAssistant from "./GrammarAssistant";
 
@@ -163,11 +163,26 @@ describe("GrammarAssistant", () => {
       await user.click(mainButton());
 
       expect(
-        await screen.findByText("Your text is already correct — no correction necessary."),
+        await screen.findByText("Your text is already correct. No correction necessary."),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("heading", { name: "What was fixed and why" }),
       ).not.toBeInTheDocument();
+    });
+
+    it("says when the text was translated from Indonesian", async () => {
+      fetchMock.mockResolvedValue(jsonResponse(SAMPLE_TRANSLATED.result));
+      const { user, textArea } = setup();
+
+      await user.type(textArea, SAMPLE_TRANSLATED.text);
+      await user.click(mainButton());
+
+      expect(await screen.findByText("Translated from Indonesian into English.")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "English version" })).toBeInTheDocument();
+      expect(screen.getByText(SAMPLE_TRANSLATED.result.correctedText)).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Done. Your text was translated from Indonesian. The English version is below.",
+      );
     });
 
     it("shows a loading state and sends only one request", async () => {

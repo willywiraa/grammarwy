@@ -35,28 +35,28 @@ describe("CopyButton", () => {
   it('shows "Copied" for 2 seconds, then "Copy" again', async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.mocked(copyText).mockResolvedValue(true);
-    render(<CopyButton text="Hello" label="Concise" />);
+    render(<CopyButton text="Hello" label="Professional" />);
 
-    await clickButton("Copy Concise");
-    expect(screen.getByRole("button", { name: "Copied Concise" })).toBeInTheDocument();
+    await clickButton("Copy Professional");
+    expect(screen.getByRole("button", { name: "Copied Professional" })).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(FEEDBACK_MS - 1);
     });
-    expect(screen.getByRole("button", { name: "Copied Concise" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copied Professional" })).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1);
     });
-    expect(screen.getByRole("button", { name: "Copy Concise" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy Professional" })).toBeInTheDocument();
   });
 
   it("says so when copying didn't work", async () => {
     vi.mocked(copyText).mockResolvedValue(false);
-    render(<CopyButton text="Hello" label="Concise" />);
+    render(<CopyButton text="Hello" label="Professional" />);
 
-    await clickButton("Copy Concise");
+    await clickButton("Copy Professional");
 
-    expect(screen.getByRole("button", { name: "Couldn't copy Concise" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Couldn't copy Professional" })).toBeInTheDocument();
   });
 });

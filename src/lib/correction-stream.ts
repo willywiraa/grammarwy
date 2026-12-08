@@ -23,18 +23,17 @@ export type StreamEvent =
    */
   | { type: "error"; error: { code: ApiErrorCode; message: string } & RetryInfo };
 
-/** The four versions, in the order the AI writes them. */
-export const VERSION_FIELDS = [
-  "correctedText",
-  "professionalVersion",
-  "naturalVersion",
-  "conciseVersion",
-] as const;
+/** The three versions, in the order the AI writes them. */
+export const VERSION_FIELDS = ["correctedText", "professionalVersion", "naturalVersion"] as const;
 
 export type VersionField = (typeof VERSION_FIELDS)[number];
 
-/** The versions as far as the AI has written them. A version it hasn't started is missing. */
-export type PartialAnswer = Partial<Record<VersionField, string>>;
+/**
+ * The versions as far as the AI has written them. A version it hasn't started
+ * is missing. `translatedFromIndonesian` comes before the versions, so it is
+ * known by the time the first text arrives.
+ */
+export type PartialAnswer = Partial<Record<VersionField, string>> & { translatedFromIndonesian?: boolean };
 
 /**
  * Reads the versions written so far from the AI's unfinished JSON, such as
@@ -52,6 +51,10 @@ export function readPartialAnswer(json: string): PartialAnswer | null {
     return null;
   }
   const answer: PartialAnswer = {};
+  const translated = (value as Record<string, unknown>).translatedFromIndonesian;
+  if (typeof translated === "boolean") {
+    answer.translatedFromIndonesian = translated;
+  }
   for (const field of VERSION_FIELDS) {
     const version = (value as Record<string, unknown>)[field];
     if (typeof version === "string") {

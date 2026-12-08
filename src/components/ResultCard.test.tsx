@@ -19,7 +19,7 @@ describe("ResultCard", () => {
 
   it("keeps the line breaks in the text", () => {
     const text = "Hi Sarah,\n\n- first point\n- second point\n\nThanks,\nAlex";
-    render(<ResultCard title="Concise" text={text} />);
+    render(<ResultCard title="Natural / Casual" text={text} />);
 
     // Find the text exactly as given, without the usual whitespace clean-up.
     const element = screen.getByText(text, {
@@ -40,7 +40,7 @@ describe("ResultCard", () => {
 
   describe("while the AI is writing", () => {
     it("shows the text so far with a cursor, and no Copy button yet", () => {
-      render(<ResultCard title="Concise" text="Thanks for the" writing cursor />);
+      render(<ResultCard title="Natural / Casual" text="Thanks for the" writing cursor />);
 
       expect(screen.getByText("Thanks for the")).toBeInTheDocument();
       expect(screen.getByTestId("writing-cursor")).toBeInTheDocument();
@@ -48,7 +48,7 @@ describe("ResultCard", () => {
     });
 
     it("shows a placeholder until the version starts", () => {
-      render(<ResultCard title="Concise" text="" writing />);
+      render(<ResultCard title="Natural / Casual" text="" writing />);
 
       expect(screen.getByTestId("text-placeholder")).toBeInTheDocument();
       expect(screen.queryByRole("button")).not.toBeInTheDocument();

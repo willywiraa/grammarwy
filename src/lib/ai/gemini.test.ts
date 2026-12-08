@@ -157,10 +157,10 @@ describe("askGemini", () => {
       expect(schema).toBe(ANSWER_JSON_SCHEMA);
       expect(schema).not.toHaveProperty("$schema");
       expect(schema.required).toEqual([
+        "translatedFromIndonesian",
         "correctedText",
         "professionalVersion",
         "naturalVersion",
-        "conciseVersion",
         "explanations",
         "alreadyCorrect",
       ]);

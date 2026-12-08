@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CorrectionResultSchema } from "@/lib/correction-schema";
-import { SAMPLE_ALREADY_CORRECT, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
+import { SAMPLE_ALREADY_CORRECT, SAMPLE_TRANSLATED, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
 import { wait } from "@/lib/wait";
 import { getMockAnswer, MOCK_DELAY_MS, MOCK_SLOW_DELAY_MS } from "./mock";
 
@@ -22,6 +22,10 @@ describe("getMockAnswer", () => {
     await expect(getMockAnswer("All good here. [correct]")).resolves.toEqual(
       SAMPLE_ALREADY_CORRECT.result,
     );
+  });
+
+  it("[indonesian] answers with a translation from Indonesian", async () => {
+    await expect(getMockAnswer("Tolong cek ya [indonesian]")).resolves.toEqual(SAMPLE_TRANSLATED.result);
   });
 
   it("[error] fails like a broken AI service", async () => {

@@ -19,7 +19,7 @@ type ResultCardProps = {
   cursor?: boolean;
 };
 
-/** One titled result (used four times) with its own Copy button. */
+/** One titled result (used three times) with its own Copy button. */
 export default function ResultCard({
   title,
   description,

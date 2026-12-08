@@ -154,10 +154,10 @@ describe("requestCorrection", () => {
       expect(SAMPLE_WITH_FIXES.result.correctedText.startsWith(shown[0].correctedText ?? "")).toBe(true);
       expect(shown[0].professionalVersion).toBeUndefined();
       expect(shown.at(-1)).toEqual({
+        translatedFromIndonesian: false,
         correctedText: SAMPLE_WITH_FIXES.result.correctedText,
         professionalVersion: SAMPLE_WITH_FIXES.result.professionalVersion,
         naturalVersion: SAMPLE_WITH_FIXES.result.naturalVersion,
-        conciseVersion: SAMPLE_WITH_FIXES.result.conciseVersion,
       });
     });
 

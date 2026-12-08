@@ -181,9 +181,11 @@ export default function GrammarAssistant() {
         {state.status === "writing" && <p className="sr-only">Writing your corrected text…</p>}
         {state.status === "success" && (
           <p className="sr-only">
-            {state.result.alreadyCorrect
-              ? "Done. Your text is already correct — no correction necessary."
-              : "Done. Your corrected text is below."}
+            {state.result.translatedFromIndonesian
+              ? "Done. Your text was translated from Indonesian. The English version is below."
+              : state.result.alreadyCorrect
+                ? "Done. Your text is already correct. No correction necessary."
+                : "Done. Your corrected text is below."}
           </p>
         )}
       </div>

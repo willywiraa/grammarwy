@@ -4,7 +4,7 @@ import { askClaude } from "@/lib/ai/claude";
 import { askClaudeCode } from "@/lib/ai/claude-code";
 import { askGemini } from "@/lib/ai/gemini";
 import { CorrectionError, type ApiErrorCode } from "@/lib/api-errors";
-import { SAMPLE_WITH_FIXES } from "@/lib/sample-results";
+import { SAMPLE_TRANSLATED, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
 import { checkAnswer, getCorrection, MAX_EXPLANATIONS, readProvider } from "./index";
 
 // The mock AI's pause is skipped, so the tests run instantly.
@@ -38,7 +38,8 @@ describe("checkAnswer", () => {
 
   it.each([
     ["isn't an object", "Just some text"],
-    ["is missing a field", { ...VALID, conciseVersion: undefined }],
+    ["is missing a field", { ...VALID, naturalVersion: undefined }],
+    ["is missing the translation flag", { ...VALID, translatedFromIndonesian: undefined }],
     ["has a field of the wrong type", { ...VALID, alreadyCorrect: "no" }],
     ["has explanations that aren't a list", { ...VALID, explanations: "none" }],
     ["has an incomplete explanation", { ...VALID, explanations: [{ rule: "Articles" }] }],
@@ -80,10 +81,57 @@ describe("checkAnswer", () => {
     expect(result.professionalVersion).toBe(VALID.professionalVersion); // still shown
   });
 
+  describe("a text translated from Indonesian", () => {
+    it("accepts the translation", () => {
+      const { text, result } = SAMPLE_TRANSLATED;
+      expect(checkAnswer(result, text)).toEqual(result);
+    });
+
+    it("is never already correct, so the translation is kept instead of the Indonesian text", () => {
+      const { text, result } = SAMPLE_TRANSLATED;
+
+      const checked = checkAnswer({ ...result, alreadyCorrect: true }, text);
+
+      expect(checked.alreadyCorrect).toBe(false);
+      expect(checked.correctedText).toBe(result.correctedText);
+    });
+
+    it("keeps explanations of English mistakes, but not of the translation", () => {
+      const text = "Hi team, export ke Retek udh jalan lagi. I will checking it after lunch.";
+      const english = {
+        rule: "Verb after will",
+        original: "I will checking",
+        corrected: "I will check",
+        explanation: "After will, use the base form of the verb.",
+        example: null,
+      };
+      const translation = {
+        rule: "Articles",
+        original: "export to Retek",
+        corrected: "the export to Retek",
+        explanation: "Use the for a specific process.",
+        example: null,
+      };
+      const answer = {
+        ...SAMPLE_TRANSLATED.result,
+        correctedText: "Hi team, the export to Retek is running again. I will check it after lunch.",
+        explanations: [english, translation],
+      };
+
+      expect(checkAnswer(answer, text).explanations).toEqual([english]);
+    });
+  });
+
   describe("safety checks", () => {
     it("rejects an answer that explains fixes but returns the text unchanged", () => {
       const answer = { ...VALID, correctedText: ` ${TEXT} ` };
       expect(() => checkAnswer(answer, TEXT)).toThrow(correctionError("AI_ERROR"));
+    });
+
+    it("rejects an answer that says it translated but returns the text unchanged", () => {
+      const { text, result } = SAMPLE_TRANSLATED;
+      const answer = { ...result, correctedText: text };
+      expect(() => checkAnswer(answer, text)).toThrow(correctionError("AI_ERROR"));
     });
 
     it("treats an unchanged text without explanations as already correct", () => {

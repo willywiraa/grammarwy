@@ -17,12 +17,26 @@ describe("readPartialAnswer", () => {
     });
   });
 
-  it("reads the four versions of a complete answer, and nothing else", () => {
+  it("reads the translation flag and the three versions of a complete answer, and nothing else", () => {
     expect(readPartialAnswer(JSON_ANSWER)).toEqual({
+      translatedFromIndonesian: false,
       correctedText: RESULT.correctedText,
       professionalVersion: RESULT.professionalVersion,
       naturalVersion: RESULT.naturalVersion,
-      conciseVersion: RESULT.conciseVersion,
+    });
+  });
+
+  it("reads the translation flag before the first version starts", () => {
+    expect(readPartialAnswer('{"translatedFromIndonesian": true, "correctedText": "Pak')).toEqual({
+      translatedFromIndonesian: true,
+      correctedText: "Pak",
+    });
+    expect(readPartialAnswer('{"translatedFromIndonesian": false')).toEqual({ translatedFromIndonesian: false });
+  });
+
+  it("ignores a translation flag that isn't true or false", () => {
+    expect(readPartialAnswer('{"translatedFromIndonesian": "yes", "correctedText": "Hi"}')).toEqual({
+      correctedText: "Hi",
     });
   });
 
@@ -58,8 +72,8 @@ describe("readPartialAnswer", () => {
   });
 
   it("ignores a version that isn't text", () => {
-    expect(readPartialAnswer('{"correctedText": 42, "conciseVersion": "Short."}')).toEqual({
-      conciseVersion: "Short.",
+    expect(readPartialAnswer('{"correctedText": 42, "naturalVersion": "Short."}')).toEqual({
+      naturalVersion: "Short.",
     });
   });
 });

@@ -43,7 +43,7 @@ export const GEMINI_API_URL = "https://generativelanguage.googleapis.com/";
  */
 export const GEMINI_THINKING_LEVEL = ThinkingLevel.LOW;
 
-/** Room for thinking plus four versions of a 5,000-character text and the explanations. */
+/** Room for thinking plus three versions of a 5,000-character text and the explanations. */
 export const GEMINI_MAX_TOKENS = 16_000;
 
 /**

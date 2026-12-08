@@ -144,10 +144,10 @@ describe("askClaude", () => {
       const { format } = sentParams().output_config;
       expect(Object.keys(format).sort()).toEqual(["schema", "type"]);
       expect(format.schema.required).toEqual([
+        "translatedFromIndonesian",
         "correctedText",
         "professionalVersion",
         "naturalVersion",
-        "conciseVersion",
         "explanations",
         "alreadyCorrect",
       ]);

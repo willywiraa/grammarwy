@@ -18,10 +18,13 @@ export const ExplanationSchema = z.object({
 });
 
 export const CorrectionResultSchema = z.object({
+  // true = the text was (partly) Indonesian and the versions are its English
+  // translation. It comes first, so the AI decides this before writing, and
+  // the page knows it before the first version arrives.
+  translatedFromIndonesian: z.boolean(),
   correctedText: z.string(), // the main corrected version
   professionalVersion: z.string(), // workplace / email style
   naturalVersion: z.string(), // natural, friendly style
-  conciseVersion: z.string(), // shorter version
   explanations: z.array(ExplanationSchema),
   alreadyCorrect: z.boolean(), // true = no correction was needed
 });

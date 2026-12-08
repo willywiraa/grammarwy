@@ -7,8 +7,8 @@ export default function Home() {
         Grammarwy
       </h1>
       <p className="mt-2 text-zinc-600">
-        Paste your English text to get a corrected version, three alternative
-        styles and simple explanations.
+        Paste your English or Indonesian text to get a corrected English
+        version, two alternative styles and simple explanations.
       </p>
       <GrammarAssistant />
     </main>

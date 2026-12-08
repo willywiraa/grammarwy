@@ -1,4 +1,4 @@
-import { SAMPLE_ALREADY_CORRECT, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
+import { SAMPLE_ALREADY_CORRECT, SAMPLE_TRANSLATED, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
 import { wait } from "@/lib/wait";
 
 /** How long the mock pretends to think, in milliseconds. */
@@ -11,10 +11,11 @@ export const MOCK_SLOW_DELAY_MS = 6000;
  * It always gives the same sample answer. Trigger words in the text simulate
  * the other cases:
  *
- * - `[correct]` the text needs no correction
- * - `[error]`   the AI service fails
- * - `[slow]`    the answer takes 6 seconds (combines with the others)
- * - `[invalid]` the answer has the wrong format
+ * - `[correct]`    the text needs no correction
+ * - `[indonesian]` the text is Indonesian and gets translated
+ * - `[error]`      the AI service fails
+ * - `[slow]`       the answer takes 6 seconds (combines with the others)
+ * - `[invalid]`    the answer has the wrong format
  *
  * Like a real AI answer, the result is `unknown` until our checks have looked at it.
  */
@@ -30,6 +31,9 @@ export async function getMockAnswer(text: string): Promise<unknown> {
   }
   if (text.includes("[correct]")) {
     return SAMPLE_ALREADY_CORRECT.result;
+  }
+  if (text.includes("[indonesian]")) {
+    return SAMPLE_TRANSLATED.result;
   }
   return SAMPLE_WITH_FIXES.result;
 }

@@ -20,39 +20,45 @@ const CARDS: Record<VersionField, { title: string; description?: string }> = {
     title: "Natural / Casual",
     description: "Sounds natural, conversational and friendly.",
   },
-  conciseVersion: {
-    title: "Concise",
-    description: "The same message in fewer words, without losing important meaning.",
-  },
 };
 
+/** The first card's title when the text was Indonesian. */
+const TRANSLATED_TITLE = "English version";
+
 /**
- * Everything shown after a correction, in this order: the "already correct" notice
- * (only when nothing needed fixing), the corrected version, the three alternatives
- * and the explanations.
+ * Everything shown after a correction, in this order: a notice when the text
+ * was translated from Indonesian or was already correct, the corrected version,
+ * the two alternatives and the explanations.
  *
- * While the AI is still writing (`writing`), the four cards fill in as the text
- * arrives. The notice, the explanations and the Copy buttons appear once the
- * answer is complete.
+ * While the AI is still writing (`writing`), the three cards fill in as the
+ * text arrives. The translation notice shows as soon as the AI says it
+ * translated. The "already correct" notice, the explanations and the Copy
+ * buttons appear once the answer is complete.
  */
 export default function CorrectionResults(props: CorrectionResultsProps) {
   const { result, writing = false } = props;
+  const translated = result.translatedFromIndonesian === true;
   // The version the AI is writing now: the last one it has started.
   const current = writing ? VERSION_FIELDS.findLast((field) => result[field] !== undefined) : undefined;
 
   return (
     <div className="space-y-4">
+      {translated && (
+        <p className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 font-medium text-blue-800">
+          Translated from Indonesian into English.
+        </p>
+      )}
       {!props.writing && props.result.alreadyCorrect && (
         <p className="flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 font-medium text-green-800">
           <CheckIcon />
-          Your text is already correct — no correction necessary.
+          Your text is already correct. No correction necessary.
         </p>
       )}
 
       {VERSION_FIELDS.map((field) => (
         <ResultCard
           key={field}
-          title={CARDS[field].title}
+          title={field === "correctedText" && translated ? TRANSLATED_TITLE : CARDS[field].title}
           description={CARDS[field].description}
           text={result[field] ?? ""}
           emphasized={field === "correctedText"}

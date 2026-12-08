@@ -140,7 +140,7 @@ describe("askClaudeCode: the request", () => {
     const schema = JSON.parse(ANSWER_SCHEMA);
     expect(schema).not.toHaveProperty("$schema");
     expect(schema.required).toEqual(
-      expect.arrayContaining(["correctedText", "professionalVersion", "naturalVersion", "conciseVersion", "explanations", "alreadyCorrect"]),
+      expect.arrayContaining(["translatedFromIndonesian", "correctedText", "professionalVersion", "naturalVersion", "explanations", "alreadyCorrect"]),
     );
   });
 

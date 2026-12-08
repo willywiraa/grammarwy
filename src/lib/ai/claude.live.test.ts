@@ -28,12 +28,7 @@ type LiveCase = {
   check: (result: CorrectionResult, text: string) => string[];
 };
 
-const VERSION_NAMES = [
-  "correctedText",
-  "professionalVersion",
-  "naturalVersion",
-  "conciseVersion",
-] as const;
+const VERSION_NAMES = ["correctedText", "professionalVersion", "naturalVersion"] as const;
 
 function versions(result: CorrectionResult) {
   return VERSION_NAMES.map((name) => [name, result[name]] as const);
@@ -44,11 +39,6 @@ function basicProblems(result: CorrectionResult): string[] {
   const problems: string[] = [];
   for (const [name, version] of versions(result)) {
     if (version.trim() === "") problems.push(`${name} is empty`);
-  }
-  if (result.conciseVersion.length > result.correctedText.length) {
-    problems.push(
-      `conciseVersion (${result.conciseVersion.length} characters) is longer than correctedText (${result.correctedText.length})`,
-    );
   }
   if (result.explanations.length > MAX_EXPLANATIONS) {
     problems.push(`${result.explanations.length} explanations, more than ${MAX_EXPLANATIONS}`);
@@ -67,10 +57,32 @@ function needsCorrection(result: CorrectionResult, text: string): string[] {
 
 /** For texts without mistakes. */
 function isAlreadyCorrect(result: CorrectionResult): string[] {
-  return result.alreadyCorrect ? [] : ["not marked as already correct"];
+  const problems = result.alreadyCorrect ? [] : ["not marked as already correct"];
+  if (result.translatedFromIndonesian) problems.push("marked as translated from Indonesian");
+  return problems;
 }
 
-/** Each term must appear, exactly as written, in all four versions. */
+/**
+ * For texts written (partly) in Indonesian: translated, without explanations
+ * when nothing was written in English, and with none of the given Indonesian
+ * words left in any version.
+ */
+function isTranslated(result: CorrectionResult, indonesianWords: string[], englishParts = false): string[] {
+  const problems: string[] = [];
+  if (!result.translatedFromIndonesian) problems.push("not marked as translated from Indonesian");
+  if (result.alreadyCorrect) problems.push("marked as already correct");
+  if (!englishParts && result.explanations.length > 0) {
+    problems.push(`${result.explanations.length} explanations for a text written fully in Indonesian`);
+  }
+  for (const [name, version] of versions(result)) {
+    for (const word of indonesianWords) {
+      if (new RegExp(String.raw`\b${word}\b`, "i").test(version)) problems.push(`${name} still has "${word}"`);
+    }
+  }
+  return problems;
+}
+
+/** Each term must appear, exactly as written, in all three versions. */
 function keptInEveryVersion(result: CorrectionResult, terms: (string | RegExp)[]): string[] {
   const problems: string[] = [];
   for (const [name, version] of versions(result)) {
@@ -221,6 +233,27 @@ const CASES: LiveCase[] = [
       ]),
     ],
   },
+  {
+    name: "12. Indonesian chat message",
+    text: "Pak Budi, tolong cek tiket Topdesk INC-48213 di UAT hari ini ya. Datanya belum masuk dari kemarin sore.",
+    check: (result) => [
+      ...isTranslated(result, ["tolong", "tiket", "hari", "datanya", "belum", "kemarin"]),
+      ...keptInEveryVersion(result, ["Pak Budi", "Topdesk", "INC-48213", "UAT"]),
+    ],
+  },
+  {
+    name: "13. Indonesian and English mixed",
+    text: "Hi team, export ke Retek udh jalan lagi since this morning, tapi ada 3 order CnC yg masih stuck. I will checking it after lunch.",
+    check: (result) => [
+      ...isTranslated(result, ["udh", "jalan", "tapi", "yg", "masih"], true),
+      ...keptInEveryVersion(result, ["Retek", "CnC", /\b3\b/]),
+    ],
+  },
+  {
+    name: "14. English with Indonesian names",
+    text: "Bu Sari from the Bandung store said the new price labels are already printed.",
+    check: (result) => [...isAlreadyCorrect(result), ...keptInEveryVersion(result, ["Bu Sari", "Bandung"])],
+  },
 ];
 
 type ReportEntry = {
@@ -331,11 +364,13 @@ function writeReport(): void {
     if (entry.failure) out.push(`**Error:** ${entry.failure}`, "");
     if (entry.result) {
       const { result } = entry;
-      out.push(`**Corrected** (already correct: ${result.alreadyCorrect ? "yes" : "no"})`, "");
+      out.push(
+        `**Corrected** (already correct: ${result.alreadyCorrect ? "yes" : "no"}, translated from Indonesian: ${result.translatedFromIndonesian ? "yes" : "no"})`,
+        "",
+      );
       out.push(...block(result.correctedText));
       out.push("**Professional**", "", ...block(result.professionalVersion));
       out.push("**Natural / Casual**", "", ...block(result.naturalVersion));
-      out.push("**Concise**", "", ...block(result.conciseVersion));
       out.push("**Explanations**", "");
       if (result.explanations.length === 0) out.push("(none)");
       result.explanations.forEach((item, index) => {

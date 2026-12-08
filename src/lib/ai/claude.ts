@@ -28,7 +28,7 @@ export const EFFORT_LEVELS = ["low", "medium", "high", "xhigh", "max"] as const;
 export type Effort = (typeof EFFORT_LEVELS)[number];
 export const DEFAULT_EFFORT: Effort = "low";
 
-/** Room for thinking plus four versions of a 5,000-character text and the explanations. */
+/** Room for thinking plus three versions of a 5,000-character text and the explanations. */
 export const MAX_TOKENS = 16_000;
 
 /**

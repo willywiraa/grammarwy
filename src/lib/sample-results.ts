@@ -13,11 +13,11 @@ export type Sample = {
 export const SAMPLE_WITH_FIXES: Sample = {
   text: "He go to office every days and check the Topdesk ticket in UAT.",
   result: {
+    translatedFromIndonesian: false,
     correctedText: "He goes to the office every day and checks the Topdesk ticket in UAT.",
     professionalVersion:
       "He goes to the office every day and reviews the Topdesk ticket in UAT.",
     naturalVersion: "He heads to the office every day and checks the Topdesk ticket in UAT.",
-    conciseVersion: "He checks the Topdesk ticket in UAT at the office every day.",
     explanations: [
       {
         rule: "Subject–verb agreement",
@@ -54,14 +54,29 @@ const CORRECT_TEXT =
 export const SAMPLE_ALREADY_CORRECT: Sample = {
   text: CORRECT_TEXT,
   result: {
+    translatedFromIndonesian: false,
     correctedText: CORRECT_TEXT,
     professionalVersion:
       "Hi Sarah,\n\nThe Retek interface is back up, and the overnight SQL job completed without errors. I'll continue to monitor both today.\n\nThanks,\nAlex",
     naturalVersion:
       "Hi Sarah,\n\nThe Retek interface is back up, and the overnight SQL job ran without any errors. I'll keep an eye on both today.\n\nThanks!\nAlex",
-    conciseVersion:
-      "Hi Sarah,\n\nThe Retek interface is back up, and the overnight SQL job had no errors. I'll monitor both today.\n\nThanks,\nAlex",
     explanations: [],
     alreadyCorrect: true,
+  },
+};
+
+/**
+ * An Indonesian chat message, translated into English. The translation has
+ * no explanations, because only mistakes in English are explained.
+ */
+export const SAMPLE_TRANSLATED: Sample = {
+  text: "Pak Budi, tolong cek tiket Topdesk di UAT hari ini ya. Makasih.",
+  result: {
+    translatedFromIndonesian: true,
+    correctedText: "Pak Budi, please check the Topdesk ticket in UAT today. Thanks.",
+    professionalVersion: "Pak Budi, could you please check the Topdesk ticket in UAT today? Thank you.",
+    naturalVersion: "Pak Budi, can you check the Topdesk ticket in UAT today? Thanks!",
+    explanations: [],
+    alreadyCorrect: false,
   },
 };

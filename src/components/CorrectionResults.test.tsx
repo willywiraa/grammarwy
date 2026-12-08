@@ -1,10 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { SAMPLE_ALREADY_CORRECT, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
+import { SAMPLE_ALREADY_CORRECT, SAMPLE_TRANSLATED, SAMPLE_WITH_FIXES } from "@/lib/sample-results";
 import CorrectionResults from "./CorrectionResults";
 
-const NOTICE = "Your text is already correct — no correction necessary.";
+const NOTICE = "Your text is already correct. No correction necessary.";
+const TRANSLATED_NOTICE = "Translated from Indonesian into English.";
 
 /** Finds a result card by its title, so we can look inside it. */
 function card(title: string) {
@@ -16,7 +17,7 @@ function card(title: string) {
 }
 
 describe("CorrectionResults", () => {
-  it("shows the four versions and the explanations, in the right order", () => {
+  it("shows the three versions and the explanations, in the right order", () => {
     render(<CorrectionResults result={SAMPLE_WITH_FIXES.result} />);
 
     const headings = screen
@@ -26,7 +27,6 @@ describe("CorrectionResults", () => {
       "Corrected version",
       "Professional",
       "Natural / Casual",
-      "Concise",
       "What was fixed and why",
     ]);
   });
@@ -38,7 +38,6 @@ describe("CorrectionResults", () => {
     expect(card("Corrected version").getByText(result.correctedText)).toBeInTheDocument();
     expect(card("Professional").getByText(result.professionalVersion)).toBeInTheDocument();
     expect(card("Natural / Casual").getByText(result.naturalVersion)).toBeInTheDocument();
-    expect(card("Concise").getByText(result.conciseVersion)).toBeInTheDocument();
   });
 
   it("each Copy button copies its own version's text", async () => {
@@ -50,7 +49,6 @@ describe("CorrectionResults", () => {
       ["Corrected version", result.correctedText],
       ["Professional", result.professionalVersion],
       ["Natural / Casual", result.naturalVersion],
-      ["Concise", result.conciseVersion],
     ];
     for (const [title, text] of versions) {
       await user.click(screen.getByRole("button", { name: `Copy ${title}` }));
@@ -60,17 +58,49 @@ describe("CorrectionResults", () => {
     }
   });
 
-  it("does not show the notice when something was fixed", () => {
+  it("does not show either notice when something was fixed", () => {
     render(<CorrectionResults result={SAMPLE_WITH_FIXES.result} />);
 
     expect(screen.queryByText(NOTICE)).not.toBeInTheDocument();
+    expect(screen.queryByText(TRANSLATED_NOTICE)).not.toBeInTheDocument();
   });
 
-  it("shows the notice, all four versions and no explanations when the text is already correct", () => {
+  describe("a text translated from Indonesian", () => {
+    it("says so, and calls the first card the English version", () => {
+      const { result } = SAMPLE_TRANSLATED;
+      render(<CorrectionResults result={result} />);
+
+      expect(screen.getByText(TRANSLATED_NOTICE)).toBeInTheDocument();
+      expect(screen.queryByText(NOTICE)).not.toBeInTheDocument();
+      const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+      expect(headings).toEqual(["English version", "Professional", "Natural / Casual"]);
+      expect(card("English version").getByText(result.correctedText)).toBeInTheDocument();
+    });
+
+    it("copies the English version", async () => {
+      const user = userEvent.setup();
+      render(<CorrectionResults result={SAMPLE_TRANSLATED.result} />);
+
+      await user.click(screen.getByRole("button", { name: "Copy English version" }));
+
+      await expect(navigator.clipboard.readText()).resolves.toBe(SAMPLE_TRANSLATED.result.correctedText);
+    });
+
+    it("says so while the AI is still writing", () => {
+      render(
+        <CorrectionResults result={{ translatedFromIndonesian: true, correctedText: "Pak Budi, please" }} writing />,
+      );
+
+      expect(screen.getByText(TRANSLATED_NOTICE)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "English version" })).toBeInTheDocument();
+    });
+  });
+
+  it("shows the notice, all three versions and no explanations when the text is already correct", () => {
     render(<CorrectionResults result={SAMPLE_ALREADY_CORRECT.result} />);
 
     expect(screen.getByText(NOTICE)).toBeInTheDocument();
-    for (const title of ["Corrected version", "Professional", "Natural / Casual", "Concise"]) {
+    for (const title of ["Corrected version", "Professional", "Natural / Casual"]) {
       expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     }
     expect(
@@ -81,17 +111,16 @@ describe("CorrectionResults", () => {
   describe("while the AI is writing", () => {
     const partial = { correctedText: "He goes to the office every day.", professionalVersion: "He goes to" };
 
-    it("shows the four cards with the text so far, and the cursor in the one being written", () => {
+    it("shows the three cards with the text so far, and the cursor in the one being written", () => {
       render(<CorrectionResults result={partial} writing />);
 
       const headings = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-      expect(headings).toEqual(["Corrected version", "Professional", "Natural / Casual", "Concise"]);
+      expect(headings).toEqual(["Corrected version", "Professional", "Natural / Casual"]);
       expect(card("Corrected version").getByText(partial.correctedText)).toBeInTheDocument();
       expect(card("Corrected version").queryByTestId("writing-cursor")).not.toBeInTheDocument();
       expect(card("Professional").getByText("He goes to")).toBeInTheDocument();
       expect(card("Professional").getByTestId("writing-cursor")).toBeInTheDocument();
       expect(card("Natural / Casual").getByTestId("text-placeholder")).toBeInTheDocument();
-      expect(card("Concise").getByTestId("text-placeholder")).toBeInTheDocument();
     });
 
     it("leaves out the Copy buttons, the notice and the explanations until the answer is complete", () => {

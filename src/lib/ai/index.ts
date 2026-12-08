@@ -109,17 +109,22 @@ export function readProvider(): AiProvider {
 /**
  * Checks an AI answer before we use it:
  * 1. It must match the schema. Extra fields the AI adds are dropped.
- * 2. If the text was already correct, the corrected version is the original
+ * 2. A translated text is never "already correct": keeping the original would
+ *    show the Indonesian text instead of its translation.
+ * 3. If the text was already correct, the corrected version is the original
  *    text, unchanged, and there are no explanations. That way a correct text
  *    is never quietly rewritten.
- * 3. None of the four versions may be empty.
- * 4. An answer that says it fixed mistakes but returns the text unchanged is
- *    rejected. Without explanations, it simply means the text was correct.
- * 5. An answer that lost all the line breaks of the text is rejected, because
+ * 4. None of the three versions may be empty.
+ * 5. An answer that says it translated or fixed mistakes but returns the text
+ *    unchanged is rejected. An untranslated answer without explanations simply
+ *    means the text was correct.
+ * 6. An answer that lost all the line breaks of the text is rejected, because
  *    the greeting, the text and the sign-off would run together.
- * 6. An explanation whose corrected wording isn't in the corrected text is
- *    left out: it describes a fix that wasn't made.
- * 7. Only the first 6 explanations are kept.
+ * 7. An explanation whose corrected wording isn't in the corrected text is
+ *    left out: it describes a fix that wasn't made. For a translated text, so
+ *    is one whose original wording isn't in the text: it explains the
+ *    translation, not a mistake the writer made in English.
+ * 8. Only the first 6 explanations are kept.
  * A rejected answer from the main Gemini model goes to the backup model.
  */
 export function checkAnswer(answer: unknown, originalText: string): CorrectionResult {
@@ -133,21 +138,22 @@ export function checkAnswer(answer: unknown, originalText: string): CorrectionRe
   }
 
   let result = parsed.data;
+  if (result.translatedFromIndonesian) {
+    result = { ...result, alreadyCorrect: false };
+  }
   if (result.alreadyCorrect) {
     result = { ...result, correctedText: originalText, explanations: [] };
   }
 
-  const versions = [
-    result.correctedText,
-    result.professionalVersion,
-    result.naturalVersion,
-    result.conciseVersion,
-  ];
+  const versions = [result.correctedText, result.professionalVersion, result.naturalVersion];
   if (versions.some((version) => version.trim() === "")) {
     throw new CorrectionError("AI_ERROR", "The AI answer has an empty version");
   }
 
   if (!result.alreadyCorrect && sameText(result.correctedText, originalText)) {
+    if (result.translatedFromIndonesian) {
+      throw new CorrectionError("AI_ERROR", "The AI answer says it translated the text but returned it unchanged");
+    }
     if (result.explanations.length > 0) {
       throw new CorrectionError("AI_ERROR", "The AI answer explains fixes but returned the text unchanged");
     }
@@ -159,8 +165,12 @@ export function checkAnswer(answer: unknown, originalText: string): CorrectionRe
   }
 
   const corrected = normalize(result.correctedText);
-  const explanations = result.explanations.filter((item) =>
-    quotedPieces(item.corrected).every((piece) => corrected.includes(normalize(piece))),
+  const original = normalize(originalText);
+  const explanations = result.explanations.filter(
+    (item) =>
+      quotedPieces(item.corrected).every((piece) => corrected.includes(normalize(piece))) &&
+      (!result.translatedFromIndonesian ||
+        quotedPieces(item.original).every((piece) => original.includes(normalize(piece)))),
   );
 
   return { ...result, explanations: explanations.slice(0, MAX_EXPLANATIONS) };

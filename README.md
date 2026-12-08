@@ -1,6 +1,6 @@
 # Grammarwy
 
-A small web app that corrects English grammar in everyday workplace writing, such as emails, chat messages, support tickets and status updates. Behind it is an AI model: Claude from Anthropic, or Gemini from Google.
+A small web app that corrects English grammar in everyday workplace writing, such as emails, chat messages, support tickets and status updates. It also turns Indonesian into English. Behind it is an AI model: Claude from Anthropic, or Gemini from Google.
 
 Paste a text and click **Correct My Grammar**, or press Ctrl + Enter. You get back:
 
@@ -9,15 +9,17 @@ Paste a text and click **Correct My Grammar**, or press Ctrl + Enter. You get ba
 | **Corrected version** | Your text with only the mistakes fixed |
 | **Professional** | A polished version for workplace messages and emails |
 | **Natural / Casual** | A friendly, conversational version |
-| **Concise** | The same message in fewer words |
 | **What was fixed and why** | Up to 6 short explanations, so you learn from your mistakes |
 
 Each version has its own **Copy** button. If your text is already correct, the app says so and leaves it unchanged.
+
+If you write in Indonesian, or mix Indonesian and English, the app says "Translated from Indonesian into English", and the first card becomes the **English version**: a faithful translation in natural workplace English. Mistakes in the parts you wrote in English are still explained; the translation itself isn't. Text in other languages, such as Javanese, stays as you wrote it.
 
 ## Highlights
 
 - **Keeps what matters:** your formatting, line breaks, names, numbers, dates, code, file paths, URLs and technical terms stay exactly as you wrote them.
 - **American English:** British spellings are changed to American ones, with a short explanation.
+- **Indonesian in, English out:** names and titles such as Pak and Bu, numbers, times and technical terms stay as written; greetings, sign-offs and month and day names are translated, so "14 Desember" becomes "December 14".
 - **Nothing is stored:** the app keeps no copy of your text, and the server logs never contain it.
 - **Password-protected online:** the whole site sits behind a password, so strangers can't use it.
 - **Usage limits:** at most 10 corrections a minute and 100 a day (you can change both), with today's count under the button.
@@ -157,7 +159,7 @@ No API key yet? Set `USE_MOCK_AI=true` instead, and the site shows sample answer
 | `npm start` | Runs the production build |
 | `npm run lint` | Checks the code for common mistakes |
 | `npm test` | Runs all automatic tests. They never call the AI and cost nothing. |
-| `npm run test:live` | Corrects 11 test texts with the real AI (the connection the app uses) and writes a report to `live-results/` |
+| `npm run test:live` | Corrects 14 test texts with the real AI (the connection the app uses) and writes a report to `live-results/` |
 
 ## Privacy
 
